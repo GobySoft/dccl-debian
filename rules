@@ -30,7 +30,12 @@ export CXX=$(DEB_HOST_GNU_TYPE)-g++
 %:
 	dh $@ --with python3 --buildsystem=cmake
 
+# the library package must be named after the SONAME, which follows version.txt's MAJOR.MINOR
+DCCL_SOVERSION := $(shell cut -d. -f1,2 version.txt)
+
 override_dh_auto_configure:
+	@test -f debian/libdccl$(DCCL_SOVERSION).install || \
+	  { echo "SONAME is now libdccl.so.$(DCCL_SOVERSION): rename the libdccl package to libdccl$(DCCL_SOVERSION) in debian/control and debian/libdccl*.install" >&2; exit 1; }
 	dh_auto_configure -- $(CMAKE_EXTRA_FLAGS)
 
 override_dh_auto_build:
